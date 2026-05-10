@@ -73,7 +73,8 @@ ENV BUDGET=""
 ENV VERBOSE=false
 
 # Use the pipeline entrypoint script for flexible mode/flag handling
-COPY scripts/pipeline_entrypoint.sh /app/scripts/pipeline_entrypoint.sh
-RUN chmod +x /app/scripts/pipeline_entrypoint.sh
+COPY scripts/pipeline_entrypoint.sh /usr/local/bin/pipeline_entrypoint.sh
+RUN sed -i 's/\r$//' /usr/local/bin/pipeline_entrypoint.sh
+RUN chmod +x /usr/local/bin/pipeline_entrypoint.sh
 
-ENTRYPOINT ["/app/scripts/pipeline_entrypoint.sh"]
+ENTRYPOINT ["/usr/local/bin/pipeline_entrypoint.sh"]
