@@ -10,6 +10,12 @@ FROM python:3.10-slim
 LABEL maintainer="churn-prediction-team"
 LABEL description="MLflow tracking server with SQLite backend"
 
+# Change debian mirror to Kakao for faster builds in Korea, but keep security on official servers
+RUN sed -i 's/deb.debian.org\/debian/mirror.kakao.com\/debian/g' /etc/apt/sources.list.d/debian.sources 2>/dev/null || \
+    sed -i 's/deb.debian.org\/debian/mirror.kakao.com\/debian/g' /etc/apt/sources.list 2>/dev/null || true && \
+    sed -i 's/mirror.kakao.com\/debian-security/security.debian.org\/debian-security/g' /etc/apt/sources.list.d/debian.sources 2>/dev/null || \
+    sed -i 's/mirror.kakao.com\/debian-security/security.debian.org\/debian-security/g' /etc/apt/sources.list 2>/dev/null || true
+
 # Install system dependencies
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
@@ -28,9 +34,9 @@ RUN mkdir -p /mlflow/artifacts /mlflow/db
 # Set working directory
 WORKDIR /mlflow
 
-# Copy entrypoint script
-COPY scripts/mlflow_entrypoint.sh /mlflow/entrypoint.sh
-RUN chmod +x /mlflow/entrypoint.sh
+# Copy entrypoint script to a location outside the volume mount point
+COPY scripts/mlflow_entrypoint.sh /entrypoint.sh
+RUN sed -i 's/\r$//' /entrypoint.sh && chmod +x /entrypoint.sh
 
 # Expose MLflow UI port
 EXPOSE 5000
@@ -39,5 +45,5 @@ EXPOSE 5000
 HEALTHCHECK --interval=30s --timeout=10s --retries=3 --start-period=15s \
     CMD curl -f http://localhost:5000/health || exit 1
 
-# Run MLflow server
-ENTRYPOINT ["/mlflow/entrypoint.sh"]
+# Run MLflow server from the safe location
+ENTRYPOINT ["/entrypoint.sh"]

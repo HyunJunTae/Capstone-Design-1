@@ -23,6 +23,12 @@ LABEL maintainer="churn-prediction-team"
 LABEL description="ML/DL churn prediction training pipeline"
 LABEL version="1.0"
 
+# Change debian mirror to Kakao for faster builds in Korea, but keep security on official servers
+RUN sed -i 's/deb.debian.org\/debian/mirror.kakao.com\/debian/g' /etc/apt/sources.list.d/debian.sources 2>/dev/null || \
+    sed -i 's/deb.debian.org\/debian/mirror.kakao.com\/debian/g' /etc/apt/sources.list 2>/dev/null || true && \
+    sed -i 's/mirror.kakao.com\/debian-security/security.debian.org\/debian-security/g' /etc/apt/sources.list.d/debian.sources 2>/dev/null || \
+    sed -i 's/mirror.kakao.com\/debian-security/security.debian.org\/debian-security/g' /etc/apt/sources.list 2>/dev/null || true
+
 # Install system dependencies
 # - curl: health checks and API calls
 # - build-essential: compiling native extensions (XGBoost, LightGBM)
@@ -74,6 +80,6 @@ ENV VERBOSE=false
 
 # Use the pipeline entrypoint script for flexible mode/flag handling
 COPY scripts/pipeline_entrypoint.sh /app/scripts/pipeline_entrypoint.sh
-RUN chmod +x /app/scripts/pipeline_entrypoint.sh
+RUN sed -i 's/\r$//' /app/scripts/*.sh && chmod +x /app/scripts/*.sh
 
 ENTRYPOINT ["/app/scripts/pipeline_entrypoint.sh"]
